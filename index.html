@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <meta name="description" content="Organize por etapas a documentação para sua mudança do Brasil para a Itália e a chegada da sua família.">
+    <title>Via Italia — seu plano de mudança</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <section class="auth-screen" id="auth-gate" aria-labelledby="auth-title">
+      <a class="brand auth-brand" href="#" aria-label="Via Italia, início">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span>via<span class="brand-light">italia</span></span>
+      </a>
+      <main class="auth-card" id="login-panel">
+        <div class="dialog-eyebrow">SEU PLANO, NO SEU DISPOSITIVO</div>
+        <h1 id="auth-title">Entre para continuar.</h1>
+        <p>Seu perfil e seus documentos ficam neste navegador. Esta tela é apenas uma proteção demonstrativa, não uma autenticação segura.</p>
+        <form id="login-form">
+          <label for="login-username">Usuário ou e-mail</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" required>
+          <label for="login-password">Senha</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <p class="form-error" id="login-error" role="alert" hidden></p>
+          <button class="primary-button" type="submit">Entrar <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="demo-credentials"><strong>Acesso de demonstração</strong><span>Usuário: admin · Senha: admin</span></div>
+        <button class="text-button auth-switch" id="show-register" type="button">Criar meu cadastro local</button>
+        <p class="auth-disclaimer">Cadastro sem servidor, recuperação de senha ou sincronização. Não use uma senha que você utiliza em outros serviços.</p>
+      </main>
+      <main class="auth-card" id="register-panel" hidden>
+        <div class="dialog-eyebrow">NOVO PERFIL LOCAL</div>
+        <h1>Crie seu cadastro.</h1>
+        <p>Ele será salvo somente neste navegador e não terá validação de e-mail.</p>
+        <form id="register-form">
+          <label for="register-name">Como podemos chamar você?</label>
+          <input id="register-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+          <label for="register-email">E-mail para entrar</label>
+          <input id="register-email" name="email" type="email" maxlength="120" autocomplete="email" required>
+          <label for="register-password">Crie uma senha (mínimo 8 caracteres)</label>
+          <input id="register-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <label for="register-confirm">Confirme a senha</label>
+          <input id="register-confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required>
+          <p class="form-error" id="register-error" role="alert" hidden></p>
+          <button class="primary-button" type="submit">Criar perfil <span aria-hidden="true">→</span></button>
+        </form>
+        <button class="text-button auth-switch" id="show-login" type="button">Voltar para entrar</button>
+      </main>
+    </section>
+
+    <div class="app-shell" hidden>
+      <aside class="sidebar" aria-label="Navegação principal">
+        <a class="brand" href="#" aria-label="Via Italia, início">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span>via<span class="brand-light">italia</span></span>
+        </a>
+
+        <div class="sidebar-section-label">SUA JORNADA</div>
+        <nav class="journey-nav" aria-label="Etapas da mudança">
+          <button class="nav-item active" type="button" data-phase="brazil" aria-current="step">
+            <span class="nav-number">01</span>
+            <span class="nav-copy"><strong>Preparar no Brasil</strong><small>Antes de embarcar</small></span>
+            <span class="nav-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="nav-item" type="button" data-phase="italy">
+            <span class="nav-number">02</span>
+            <span class="nav-copy"><strong>Chegar à Itália</strong><small>Seus primeiros passos</small></span>
+            <span class="nav-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="nav-item" type="button" data-phase="family">
+            <span class="nav-number">03</span>
+            <span class="nav-copy"><strong>Trazer a família</strong><small>Quando você estiver pronto</small></span>
+            <span class="nav-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="nav-item" type="button" data-phase="other">
+            <span class="nav-number">04</span>
+            <span class="nav-copy"><strong>Outras situações</strong><small>Suas tarefas personalizadas</small></span>
+            <span class="nav-chevron" aria-hidden="true">›</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="privacy-note">
+            <span class="privacy-icon" aria-hidden="true">◈</span>
+            <p><strong>Seus dados ficam aqui</strong><br>Arquivos e progresso ficam neste navegador, sem sincronização.</p>
+          </div>
+          <button class="profile-button" id="open-profile" type="button">
+            <span class="avatar" aria-hidden="true">✦</span>
+            <span><strong>Meu plano</strong><small id="profile-summary">Cidadão italiano · família depois</small></span>
+            <span class="profile-edit">Editar</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb"><span>MINHA JORNADA</span><span class="breadcrumb-dot">/</span><span id="breadcrumb-phase">FASE 01</span></div>
+          <div class="topbar-actions">
+            <button class="header-button" id="open-agenda" type="button">Agenda <span class="agenda-count" id="agenda-count">0</span></button>
+            <button class="header-button assistant-button" id="open-assistant" type="button">Assistente <span aria-hidden="true">✦</span></button>
+            <button class="header-button files-button" id="open-files" type="button" aria-label="Meus arquivos"><span aria-hidden="true">▤</span><span class="files-button-label">Meus arquivos</span></button>
+            <button class="header-button" id="open-budget" type="button">Orçamento</button>
+            <span class="save-status"><span class="status-dot"></span>Salvo neste dispositivo</span>
+            <button class="icon-button" id="open-profile-top" type="button" aria-label="Editar meu plano" title="Editar meu plano">☷</button>
+            <button class="header-button logout-button" id="logout-button" type="button">Sair</button>
+          </div>
+        </header>
+
+        <section class="welcome">
+          <div class="welcome-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span><span id="phase-eyebrow">FASE 01 · BRASIL</span></div>
+            <h1 id="phase-title">Primeiro, deixe<br><em>tudo pronto por aqui.</em></h1>
+            <p id="phase-description">Você vai como cidadão italiano e, depois, sua família. Vamos organizar os documentos e as confirmações na ordem certa.</p>
+            <div class="welcome-meta">
+              <span class="meta-icon" aria-hidden="true">⌖</span>
+              <span>Destino: <strong id="destination-label">adicione o Comune</strong></span>
+              <button class="text-button" id="edit-destination" type="button">Editar</button>
+            </div>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="art-sun"></div>
+            <div class="art-circle art-circle-one"></div>
+            <div class="art-circle art-circle-two"></div>
+            <div class="art-line art-line-one"></div>
+            <div class="art-line art-line-two"></div>
+            <div class="art-stamp"><span>IL TUO<br>NUOVO<br>INIZIO</span><span class="stamp-star">✳</span></div>
+            <div class="art-caption">BRASILE <span>✈</span> ITALIA</div>
+          </div>
+        </section>
+
+        <section class="progress-section" aria-label="Progresso da jornada">
+          <div class="progress-top">
+            <div><span class="section-kicker">SEU PROGRESSO</span><strong id="progress-count">0 de 0 tarefas concluídas</strong></div>
+            <span class="progress-percent" id="progress-percent">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="progress-bar" aria-label="Progresso da fase atual" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="progress-fill" id="progress-fill"></span>
+          </div>
+          <div class="progress-foot"><span>Seu plano é pessoal — confirme cada exigência com a autoridade responsável.</span><span id="phase-task-count"></span></div>
+        </section>
+
+        <section class="phase-heading">
+          <div>
+            <div class="section-kicker">CHECKLIST DA ETAPA</div>
+            <h2 id="checklist-title">Antes de sair do Brasil</h2>
+            <p id="checklist-subtitle">Comece pelas confirmações que podem mudar todo o seu planejamento.</p>
+          </div>
+          <div class="phase-actions">
+            <button class="sort-button" id="sort-button" type="button" aria-label="Alternar visualização de tarefas">
+              <span aria-hidden="true">☷</span> <span id="sort-label">Concluídas por último</span>
+            </button>
+            <button class="new-task-button" id="new-task" type="button">+ Nova tarefa</button>
+          </div>
+        </section>
+
+        <div class="content-grid">
+          <div class="task-list" id="task-list" aria-live="polite"></div>
+          <aside class="side-column">
+            <section class="next-card">
+              <div class="card-icon" aria-hidden="true">↗</div>
+              <div class="section-kicker">SEU PRÓXIMO PASSO</div>
+              <h3 id="next-title">Confirme as exigências do seu Comune</h3>
+              <p id="next-description">A lista de documentos e a forma de apresentação podem variar. Descubra o que o seu destino pede antes de solicitar certidões.</p>
+              <button class="next-link" id="next-action" type="button">Ver primeira tarefa <span aria-hidden="true">→</span></button>
+            </section>
+
+            <section class="help-card">
+              <div class="help-header"><span class="help-icon" aria-hidden="true">i</span><span>Um cuidado importante</span></div>
+              <p>Os requisitos dependem da sua situação, do vínculo familiar e do Comune. Use este checklist para se organizar — não como substituto da orientação oficial.</p>
+              <a href="https://www.esteri.it/it/servizi-consolari-e-visti/" target="_blank" rel="noreferrer">Serviços consulares italianos <span aria-hidden="true">↗</span></a>
+            </section>
+
+            <div class="sources-mini">
+              <span class="section-kicker">FONTES PARA CONFERIR</span>
+              <a href="https://europa.eu/youreurope/citizens/residence/family-residence-rights/index_en.htm" target="_blank" rel="noreferrer">Direitos de residência na UE <span aria-hidden="true">↗</span></a>
+              <a href="https://www.cnj.jus.br/poder-judiciario/relacoes-internacionais/apostila-da-haia/" target="_blank" rel="noreferrer">Apostila da Haia · CNJ <span aria-hidden="true">↗</span></a>
+              <a href="https://www.anagrafenazionale.interno.it/" target="_blank" rel="noreferrer">Portal Anagrafe Nazionale · ANPR <span aria-hidden="true">↗</span></a>
+              <a href="https://www.esteri.it/it/ministero/struttura/laretediplomatica/" target="_blank" rel="noreferrer">Localizar autoridade italiana <span aria-hidden="true">↗</span></a>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="page-footer">
+          <span>VIA ITALIA <span class="footer-dot">·</span> UM PASSO DE CADA VEZ</span>
+          <button id="reset-progress" type="button">Reiniciar progresso</button>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="dialog-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Fechar" value="cancel">×</button></form>
+      <div class="dialog-eyebrow">PERSONALIZE SUA JORNADA</div>
+      <h2 id="dialog-title">Vamos ajustar o seu plano.</h2>
+      <p class="dialog-intro">Essas informações ajudam a organizar as etapas. Evite inserir números de documentos ou dados sensíveis.</p>
+      <form id="profile-form">
+        <label for="citizenship-status">Qual é a sua situação?</label>
+        <select id="citizenship-status" name="citizenshipStatus">
+          <option value="unknown">Ainda não sei / quero entender minhas opções</option>
+          <option value="citizen">Já tenho cidadania italiana</option>
+          <option value="pending">Minha cidadania está em processo</option>
+          <option value="relative">Vou acompanhar cidadão italiano</option>
+        </select>
+
+        <label for="citizenship-route">Qual caminho está relacionado à cidadania? <span>se souber</span></label>
+        <select id="citizenship-route" name="citizenshipRoute">
+          <option value="unknown">Ainda não sei</option>
+          <option value="descent">Por descendência</option>
+          <option value="marriage">Por casamento ou união civil</option>
+          <option value="judicial">Por via judicial</option>
+          <option value="naturalization">Por residência ou outra naturalização</option>
+          <option value="other">Outro caminho</option>
+        </select>
+
+        <label for="aire-status">Cadastro AIRE <span>para cidadão italiano que mora fora da Itália</span></label>
+        <select id="aire-status" name="aireStatus">
+          <option value="unknown">Não sei / preciso conferir</option>
+          <option value="registered">Já estou inscrito</option>
+          <option value="not_registered">Ainda não estou inscrito</option>
+          <option value="not_applicable">Não se aplica à minha situação</option>
+        </select>
+
+        <label for="destination-input">Cidade ou Comune de destino <span>se já souber</span></label>
+        <input id="destination-input" name="destination" type="text" maxlength="80" placeholder="Ex.: Bologna">
+
+        <fieldset>
+          <legend>Quem pretende se mudar depois de você?</legend>
+          <label class="check-option"><input type="checkbox" name="family" value="spouse"><span>Cônjuge ou companheiro(a)</span></label>
+          <label class="check-option"><input type="checkbox" name="family" value="children"><span>Filhos</span></label>
+          <label class="check-option"><input type="checkbox" name="family" value="parents"><span>Pais ou outros familiares</span></label>
+          <label class="check-option"><input type="checkbox" name="family" value="none"><span>Ninguém por enquanto</span></label>
+        </fieldset>
+
+        <label for="children-situation">Sobre filhos na mudança <span>se aplicável</span></label>
+        <select id="children-situation" name="childrenSituation">
+          <option value="unknown">Não se aplica / ainda não sei</option>
+          <option value="minors">Há filhos menores de idade</option>
+          <option value="adults">Há filhos adultos</option>
+          <option value="both">Há filhos menores e adultos</option>
+        </select>
+        <div class="profile-guidance" id="profile-guidance" aria-live="polite"></div>
+        <div class="dialog-warning"><span aria-hidden="true">!</span><p>A elegibilidade, os vistos e os documentos variam por nacionalidade e vínculo familiar. Confirme o procedimento antes de comprar passagens.</p></div>
+        <button class="primary-button" type="submit">Salvar meu plano <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog class="profile-dialog assistant-dialog" id="assistant-dialog" aria-labelledby="assistant-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Fechar" value="cancel">×</button></form>
+      <div class="dialog-eyebrow">ASSISTENTE DE ORGANIZAÇÃO</div>
+      <h2 id="assistant-title">O que você precisa resolver?</h2>
+      <p class="dialog-intro">Descreva uma pendência. O app ajuda a transformá-la em tarefa, com etapa, notas, documentos e lembrete. Esta versão não envia suas informações a uma IA ou serviço externo.</p>
+      <label class="standalone-label" for="assistant-input">Sua pendência</label>
+      <textarea class="large-textarea" id="assistant-input" maxlength="400" placeholder="Ex.: preciso confirmar com o Comune quais documentos devo levar para registrar minha residência."></textarea>
+      <button class="primary-button" id="assistant-create-task" type="button">Organizar como tarefa <span aria-hidden="true">→</span></button>
+      <div class="assistant-topics">
+        <div class="section-kicker">ORIENTAÇÃO RÁPIDA</div>
+        <div class="assistant-topic-buttons">
+          <button type="button" data-assistant-topic="citizenship">Cidadania e filhos</button>
+          <button type="button" data-assistant-topic="aire">AIRE</button>
+          <button type="button" data-assistant-topic="documents">Onde fazer documentos</button>
+          <button type="button" data-assistant-topic="budget">Custos e prazos</button>
+        </div>
+        <div class="assistant-answer" id="assistant-answer" aria-live="polite" hidden></div>
+      </div>
+      <div class="assistant-shortcuts">
+        <span class="section-kicker">O APP TAMBÉM PODE AJUDAR A</span>
+        <p>Organizar etapas, registrar documentos, guardar cotações e pagamentos, estimar recebimentos e acompanhar compromissos na agenda interna.</p>
+      </div>
+    </dialog>
+
+    <dialog class="profile-dialog custom-task-dialog" id="custom-task-dialog" aria-labelledby="custom-task-title">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Fechar" value="cancel">×</button></form>
+      <div class="dialog-eyebrow">NOVA TAREFA</div>
+      <h2 id="custom-task-title">Vamos organizar essa pendência.</h2>
+      <p class="dialog-intro">Você pode adicionar qualquer assunto, inclusive fora da mudança. A tarefa fica salva somente neste navegador.</p>
+      <form id="custom-task-form">
+        <label for="custom-task-name">O que precisa fazer?</label>
+        <input id="custom-task-name" name="title" type="text" maxlength="100" required placeholder="Ex.: renovar carteira de motorista">
+        <label for="custom-task-description">Detalhes ou contexto <span>opcional</span></label>
+        <textarea id="custom-task-description" name="description" maxlength="500" placeholder="Inclua perguntas, próximos passos ou informações úteis."></textarea>
+        <label for="custom-task-phase">Em qual etapa quer organizar?</label>
+        <select id="custom-task-phase" name="phase">
+          <option value="brazil">Preparação no Brasil</option>
+          <option value="italy">Chegada à Itália</option>
+          <option value="family">Chegada da família</option>
+          <option value="other">Outras situações</option>
+        </select>
+        <button class="primary-button" type="submit">Criar tarefa <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog class="agenda-dialog" id="agenda-dialog" aria-labelledby="agenda-title">
+      <div class="agenda-heading">
+        <div>
+          <div class="dialog-eyebrow">COMPROMISSOS E LEMBRETES</div>
+          <h2 id="agenda-title">Sua agenda</h2>
+          <p>Inclui datas escolhidas, prazos e previsões de recebimento. Lembretes não geram notificações com o app fechado.</p>
+        </div>
+        <form method="dialog"><button class="dialog-close" aria-label="Fechar" value="cancel">×</button></form>
+      </div>
+      <div class="calendar-layout">
+        <section class="calendar-panel" aria-label="Calendário mensal">
+          <div class="calendar-toolbar">
+            <button class="calendar-nav" id="calendar-prev" type="button" aria-label="Mês anterior">‹</button>
+            <strong id="calendar-month-label"></strong>
+            <button class="calendar-nav" id="calendar-next" type="button" aria-label="Próximo mês">›</button>
+          </div>
+          <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Dias do mês"></div>
+          <div class="calendar-legend"><span class="legend-dot"></span>Tem compromisso ou lembrete</div>
+        </section>
+        <section class="agenda-detail" aria-live="polite">
+          <div class="agenda-date-heading">
+            <span class="section-kicker">NA DATA</span>
+            <h3 id="agenda-date-title"></h3>
+          </div>
+          <div id="agenda-events" class="agenda-events"></div>
+        </section>
+      </div>
+      <form id="appointment-form" class="appointment-form">
+        <div class="section-kicker">ADICIONAR COMPROMISSO</div>
+        <div class="appointment-fields">
+          <label>Título<input name="title" type="text" maxlength="100" required placeholder="Ex.: ligar para o Comune"></label>
+          <label>Data<input name="date" type="date" required></label>
+          <label>Horário <span>opcional</span><input name="time" type="time"></label>
+        </div>
+        <label class="appointment-notes">Observação <span>opcional</span><input name="notes" type="text" maxlength="240" placeholder="Número de protocolo, pessoa de contato..."></label>
+        <button class="primary-button" type="submit">Salvar compromisso <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog class="agenda-dialog file-library-dialog" id="file-library-dialog" aria-labelledby="file-library-title">
+      <div class="agenda-heading">
+        <div>
+          <div class="dialog-eyebrow">ACESSO RÁPIDO</div>
+          <h2 id="file-library-title">Meus arquivos</h2>
+          <p>Encontre, abra ou baixe os documentos anexados às suas tarefas. Os arquivos ficam somente neste navegador.</p>
+        </div>
+        <form method="dialog"><button class="dialog-close" aria-label="Fechar" value="cancel">×</button></form>
+      </div>
+      <label class="file-library-search">Buscar por arquivo, tarefa ou documento
+        <input id="file-library-search" type="search" autocomplete="off" placeholder="Digite para filtrar seus arquivos">
+      </label>
+      <div class="file-library-list" id="file-library-list" aria-live="polite"></div>
+    </dialog>
+
+    <dialog class="agenda-dialog budget-dialog" id="budget-dialog" aria-labelledby="budget-title">
+      <div class="agenda-heading">
+        <div>
+          <div class="dialog-eyebrow">PLANEJAMENTO FINANCEIRO</div>
+          <h2 id="budget-title">Orçamento da mudança</h2>
+          <p>Registre despesas, valores e prazos, e altere o status entre "A pagar" e "Pago". Peça preço e prazo ao prestador. Reais e euros ficam separados, sem conversão automática.</p>
+        </div>
+        <form method="dialog"><button class="dialog-close" aria-label="Fechar" value="cancel">×</button></form>
+      </div>
+      <div class="budget-summary">
+        <div><span>Total a pagar · valores informados</span><strong id="budget-unpaid-total">R$ 0,00 · € 0,00</strong></div>
+        <div><span>Total já pago</span><strong id="budget-paid-total">R$ 0,00 · € 0,00</strong></div>
+        <div><span>Despesas sem valor</span><strong id="budget-unpriced-count">0</strong></div>
+      </div>
+      <div class="budget-list" id="budget-list" aria-live="polite"></div>
+      <form class="appointment-form budget-form" id="budget-form">
+        <div class="section-kicker">ADICIONAR DESPESA</div>
+        <div class="appointment-fields">
+          <label>Despesa<input name="title" type="text" maxlength="100" required placeholder="Ex.: certidão em inteiro teor"></label>
+          <label>Categoria
+            <select name="category">
+              <option value="certidao">Certidões e cartório</option>
+              <option value="apostila">Apostila da Haia</option>
+              <option value="traducao">Tradução juramentada</option>
+              <option value="documentos">Documentos e taxas</option>
+              <option value="viagem">Viagem e mudança</option>
+              <option value="moradia">Moradia</option>
+              <option value="outros">Outros</option>
+            </select>
+          </label>
+          <label>Valor<input name="amount" type="number" min="0" max="10000000" step="0.01" placeholder="Ainda sem cotação"></label>
+          <label>Moeda
+            <select name="currency">
+              <option value="BRL">Real · BRL</option>
+              <option value="EUR">Euro · EUR</option>
+            </select>
+          </label>
+        </div>
+        <div class="appointment-fields budget-extra-fields">
+          <label>Prestador / local<input name="provider" type="text" maxlength="100" placeholder="Ex.: cartório do registro"></label>
+          <label>Situação
+            <select name="status">
+              <option value="unpaid">A pagar</option>
+              <option value="paid">Pago</option>
+            </select>
+          </label>
+          <label>Prazo informado <span>opcional</span><input name="timing" type="text" maxlength="100" placeholder="Ex.: retirada em 5 dias úteis"></label>
+        </div>
+        <label class="appointment-notes">Observação <span>opcional</span><input name="notes" type="text" maxlength="240" placeholder="Data da cotação, quantidade de páginas, contato..."></label>
+        <button class="primary-button" type="submit">Salvar item <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
