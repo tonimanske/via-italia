@@ -1,5 +1,7 @@
 # Via Italia
 
+Publicado em: https://tonimanske.github.io/via-italia/ (GitHub Pages, branch `main`; cada `git push` atualiza o site em 1 a 2 minutos).
+
 Protótipo responsivo para organizar uma mudança do Brasil para a Itália em três fases, com uma área extra para outros assuntos:
 
 1. Preparação no Brasil.
