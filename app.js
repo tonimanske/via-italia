@@ -576,10 +576,6 @@ function restoreLocalSession() {
     setAuthError("#login-error", "Não foi possível restaurar a sessão deste navegador.");
     return;
   }
-  if (accountId === "admin") {
-    activateAccount({ id: "admin", name: "Admin", email: "admin" });
-    return;
-  }
   try {
     const account = getLocalAccounts().find((item) => item.id === accountId);
     if (account) activateAccount(account);
@@ -624,16 +620,6 @@ async function handleLogin(event) {
     const formData = new FormData(event.currentTarget);
     const username = String(formData.get("username") || "").trim();
     const password = String(formData.get("password") || "");
-    if (username.toLowerCase() === "admin" && password === "admin") {
-      try {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, "admin");
-      } catch (error) {
-        setAuthError("#login-error", `Não foi possível iniciar a sessão local: ${error.message}`);
-        return;
-      }
-      activateAccount({ id: "admin", name: "Admin", email: "admin" });
-      return;
-    }
     let account;
     try {
       account = getLocalAccounts().find((item) => item.email.toLowerCase() === username.toLowerCase());

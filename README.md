@@ -13,7 +13,7 @@ Abra `index.html` em um navegador moderno. O app não precisa de servidor, insta
 
 ## O que o protótipo faz
 
-- Mostra uma tela de entrada antes do app. A demonstração usa usuário `admin` e senha `admin`; também permite criar perfis locais.
+- Mostra uma tela de entrada antes do app. Cada pessoa cria o próprio perfil local (não há acesso de demonstração).
 - Faz um questionário inicial sobre cidadania reconhecida/em processo, fundamento (descendência, casamento, judicial etc.), AIRE, destino e familiares.
 - Personaliza a jornada e exibe orientações gerais sobre cidadania por casamento, filhos e AIRE, com links oficiais para conferência.
 - Exibe dicas práticas, fontes oficiais e progresso por tarefa.
