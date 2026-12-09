@@ -344,6 +344,13 @@
       <label class="file-library-search">Buscar por arquivo, tarefa ou documento
         <input id="file-library-search" type="search" autocomplete="off" placeholder="Digite para filtrar seus arquivos">
       </label>
+      <div class="file-import">
+        <p>Tem uma pasta já organizada, com o roteiro <strong>via-italia-importar.json</strong>? Escolha a pasta e cada arquivo vai para a tarefa e o documento indicados.</p>
+        <label class="file-picker-label">Importar pasta organizada
+          <input id="import-folder-input" class="upload-input" type="file" webkitdirectory multiple aria-label="Escolher pasta organizada para importar">
+        </label>
+        <p class="field-hint" id="import-result" aria-live="polite" hidden></p>
+      </div>
       <div class="file-library-list" id="file-library-list" aria-live="polite"></div>
     </dialog>
 

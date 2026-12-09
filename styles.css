@@ -510,6 +510,9 @@ a { color: inherit; }
 .file-library-search { display: grid; gap: 6px; margin: 17px 0 12px; color: #6d776e; font-size: 9px; font-weight: 600; }
 .file-library-search input { min-height: 36px; padding: 8px 10px; border: 1px solid #dedfd7; border-radius: 4px; background: #fffefa; color: var(--ink); font: inherit; }
 .file-library-list { display: grid; gap: 7px; }
+.file-import { display: grid; gap: 8px; justify-items: start; margin: 0 0 14px; padding: 11px; border: 1px dashed #d6d7cd; border-radius: 5px; background: #fbfaf6; color: #6d776e; font-size: 9px; line-height: 1.5; }
+.file-import p { margin: 0; }
+.file-import #import-result { white-space: pre-line; color: var(--ink); }
 .file-library-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px; border: 1px solid #e7e6df; border-radius: 5px; background: #fffefa; }
 .file-library-details { display: grid; gap: 4px; min-width: 0; }
 .file-library-details strong { overflow-wrap: anywhere; color: var(--ink); font-size: 10px; }

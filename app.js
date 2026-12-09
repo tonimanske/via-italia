@@ -1596,6 +1596,183 @@ async function removeTaskFile(file) {
   }
 }
 
+const IMPORT_MANIFEST_NAME = "via-italia-importar.json";
+
+function findCatalogTask(taskId) {
+  return Object.values(taskCatalog).flat().find((task) => task.id === taskId) || null;
+}
+
+function isTaskVisible(taskId) {
+  return Object.keys(phases).some((phaseName) => activeTasks(phaseName).some((task) => task.id === taskId));
+}
+
+async function importOrganizedFolder(fileList) {
+  const output = document.querySelector("#import-result");
+  const files = Array.from(fileList || []);
+  const report = (lines) => {
+    output.hidden = false;
+    output.textContent = lines.join("\n");
+  };
+  const manifestFile = files
+    .filter((file) => file.name.toLocaleLowerCase() === IMPORT_MANIFEST_NAME)
+    .sort((a, b) => (a.webkitRelativePath || "").split("/").length - (b.webkitRelativePath || "").split("/").length)[0];
+  if (!manifestFile) {
+    report([`Não encontrei o arquivo ${IMPORT_MANIFEST_NAME} nesta pasta. Nada foi importado.`]);
+    return;
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(await manifestFile.text());
+  } catch (error) {
+    report([`O roteiro ${IMPORT_MANIFEST_NAME} não pôde ser lido: ${error.message}`]);
+    return;
+  }
+  if (!manifest || manifest.versao !== 1 || !Array.isArray(manifest.itens)) {
+    report(["O roteiro de importação não está no formato esperado (versao 1 com a lista \"itens\"). Nada foi importado."]);
+    return;
+  }
+
+  const filesByName = new Map();
+  files.forEach((file) => {
+    const relative = (file.webkitRelativePath || file.name).split("/").slice(1).join("/") || file.name;
+    filesByName.set(relative.toLocaleLowerCase(), file);
+    if (!filesByName.has(file.name.toLocaleLowerCase())) filesByName.set(file.name.toLocaleLowerCase(), file);
+  });
+
+  const customKeys = new Map();
+  let createdTasks = 0;
+  (Array.isArray(manifest.tarefasPersonalizadas) ? manifest.tarefasPersonalizadas : []).forEach((item) => {
+    if (!item || typeof item.chave !== "string" || typeof item.titulo !== "string" || !Object.hasOwn(phases, item.fase)) return;
+    const title = item.titulo.trim().slice(0, 100);
+    if (!title) return;
+    let task = state.customTasks.find((existing) =>
+      existing.phase === item.fase && existing.title.toLocaleLowerCase() === title.toLocaleLowerCase()
+    );
+    if (!task) {
+      task = {
+        id: createId("task"),
+        title,
+        description: typeof item.descricao === "string" ? item.descricao.trim().slice(0, 500) : "",
+        phase: item.fase,
+        stage: "Tarefa personalizada",
+        priority: "Sua tarefa"
+      };
+      state.customTasks.push(task);
+      createdTasks += 1;
+    }
+    customKeys.set(item.chave, task.id);
+  });
+
+  const resolveTask = (reference) => {
+    if (typeof reference !== "string") return null;
+    if (reference.startsWith("custom:")) return customKeys.get(reference.slice(7)) || null;
+    return findCatalogTask(reference) ? reference : null;
+  };
+
+  const touchedTasks = new Set();
+  if (manifest.notas && typeof manifest.notas === "object") {
+    Object.entries(manifest.notas).forEach(([reference, text]) => {
+      const taskId = resolveTask(reference);
+      if (!taskId || typeof text !== "string" || !text.trim()) return;
+      const data = getTaskData(taskId);
+      if (data.notes.includes(text.trim())) return;
+      data.notes = [data.notes.trim(), text.trim()].filter(Boolean).join("\n\n").slice(0, 2000);
+      touchedTasks.add(taskId);
+    });
+  }
+
+  const supportedExtensions = /\.(pdf|png|jpe?g|webp|heic|heif|docx?)$/i;
+  const maxBytes = 25 * 1024 * 1024;
+  const problems = [];
+  let saved = 0;
+  let skipped = 0;
+  let database;
+  try {
+    database = await openAttachmentDatabase();
+  } catch (error) {
+    report([`Não foi possível abrir o armazenamento local: ${error.message}`]);
+    return;
+  }
+
+  for (const item of manifest.itens) {
+    if (!item || typeof item.arquivo !== "string") continue;
+    const taskId = resolveTask(item.tarefa);
+    if (!taskId) {
+      problems.push(`"${item.arquivo}": tarefa "${item.tarefa}" não existe no app.`);
+      continue;
+    }
+    const file = filesByName.get(item.arquivo.toLocaleLowerCase());
+    if (!file) {
+      problems.push(`"${item.arquivo}" não está na pasta.`);
+      continue;
+    }
+    if (file.size > maxBytes || !supportedExtensions.test(file.name)) {
+      problems.push(`"${file.name}" não foi salvo (formato não aceito ou acima de 25 MB).`);
+      continue;
+    }
+
+    const data = getTaskData(taskId);
+    let documentId = "";
+    if (typeof item.documento === "string" && item.documento.trim()) {
+      const documentName = item.documento.trim().slice(0, 120);
+      let slot = data.documents.find((doc) => doc.name.toLocaleLowerCase() === documentName.toLocaleLowerCase());
+      if (!slot) {
+        slot = { id: createId("doc"), name: documentName };
+        data.documents.push(slot);
+      }
+      documentId = slot.id;
+    }
+    touchedTasks.add(taskId);
+
+    const existing = await getTaskAttachments(taskId);
+    if (existing.some((stored) => stored.name === file.name && stored.size === file.size && stored.documentId === documentId)) {
+      skipped += 1;
+      continue;
+    }
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction("attachments", "readwrite");
+        transaction.objectStore("attachments").add({
+          id: createId("file"),
+          taskId,
+          documentId,
+          name: file.name.slice(0, 255),
+          type: file.type || "application/octet-stream",
+          size: file.size,
+          addedAt: new Date().toISOString(),
+          blob: file
+        });
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error || new Error("Não foi possível salvar o arquivo."));
+        transaction.onabort = () => reject(transaction.error || new Error("O armazenamento local recusou o arquivo."));
+      });
+      saved += 1;
+    } catch (error) {
+      problems.push(`"${file.name}": ${error.message}`);
+    }
+  }
+
+  touchedTasks.forEach((taskId) => {
+    if (getTaskStatus(taskId) === "todo") setTaskStatus(taskId, "in_progress");
+  });
+  persistState();
+  renderPhase();
+  if (document.querySelector("#file-library-dialog").open) await loadFileLibrary();
+
+  const hidden = [...touchedTasks].filter((taskId) => !isTaskVisible(taskId)).map((taskId) => findCatalogTask(taskId)?.title || taskId);
+  const lines = [
+    `${saved} arquivo(s) anexado(s)${skipped ? `, ${skipped} já estavam no app` : ""}${createdTasks ? ` e ${createdTasks} tarefa(s) criada(s)` : ""}.`,
+    "As tarefas tocadas ficaram \"em andamento\"; marque como concluída quando a autoridade confirmar."
+  ];
+  if (hidden.length) {
+    lines.push(`Estas tarefas não aparecem com o seu perfil atual (os arquivos estão em Meus arquivos): ${hidden.join("; ")}.`);
+  }
+  if (problems.length) lines.push("Não importados:", ...problems.map((problem) => `• ${problem}`));
+  report(lines);
+  showToast(`${saved} arquivo(s) importado(s) para este navegador.`);
+}
+
 function getAllScheduledEvents() {
   const events = state.appointments.map((appointment) => ({
     id: appointment.id,
@@ -2332,6 +2509,11 @@ document.querySelector("#profile-form").addEventListener("submit", saveProfile);
 document.querySelector("#open-agenda").addEventListener("click", openAgenda);
 document.querySelector("#open-files").addEventListener("click", openFileLibrary);
 document.querySelector("#file-library-search").addEventListener("input", renderFileLibraryRows);
+document.querySelector("#import-folder-input").addEventListener("change", async (event) => {
+  const input = event.currentTarget;
+  await importOrganizedFolder(input.files);
+  input.value = "";
+});
 document.querySelector("#file-library-dialog").addEventListener("close", () => {
   fileLibraryObjectUrls.forEach((url) => URL.revokeObjectURL(url));
   fileLibraryObjectUrls = [];
